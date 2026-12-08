@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>R You Ready?</title>
+<meta name="claude:search" content="A practice app for learning to say the R sound. Lessons move from ear training and finding the tongue position to syllables and words. Each word has a model voice, a record button, playback and a self-rating, with daily goals and a streak. Looks like a bright red and cream workbook with lesson cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: upbeat coach for a 12-year-old; never babyish, always short.
+   IDEA: a practice workbook with a stamp card: each try fills a slot.
+   PICTURE: the practice card itself (big word, model, record, rate); on home, today's goal ring.
+   COLOUR and TYPE: tomato red band, cream paper, teal for "good"; Lexend (built for easy reading).
+   LAYOUT: one calm column up to 760px; header band full width; stacks naturally on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#fff8f1,#1c1412);--card:light-dark(#ffffff,#2a201d);--ink:light-dark(#2b1a14,#f8ece4);--mute:light-dark(#7a6158,#c3aca2);--red:#e2412b;--redd:light-dark(#b8301d,#ff7a63);--teal:light-dark(#0d7f80,#43c6c4);--amber:light-dark(#b86e00,#f0b14a);--line:light-dark(#efd9cc,#41322d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 16px;font-weight:600}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.top{background:var(--red);color:#fff;padding:22px max(5vw,16px) 26px}
+.top .in{max-width:760px;margin:auto;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.top h1{font-size:clamp(34px,7vw,52px);line-height:1.05;margin:0;font-weight:800;flex:1 1 260px}
+.top p{margin:6px 0 0;opacity:.9;font-size:16px}
+.ring{width:118px;height:118px;flex:none;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:26px;line-height:1}
+.ring b small{display:block;font-size:13px;font-weight:400;margin-top:4px}
+main{max-width:760px;margin:auto;padding:20px max(4vw,14px) 60px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:15px}
+h2{font-size:24px;margin:26px 0 10px;line-height:1.2}
+.unit{color:var(--mute);font-size:15px;margin:-6px 0 10px}
+.lessons{display:grid;gap:10px}
+.lesson{display:flex;gap:14px;align-items:center;text-align:left;width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:14px 16px}
+.lesson:hover:not(:disabled){border-color:var(--red)}
+.lesson:disabled{opacity:.55;cursor:not-allowed}
+.lesson .n{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-content:center;background:var(--bg);font-weight:800;color:var(--redd)}
+.lesson.done .n{background:var(--teal);color:#fff}
+.lesson .t{flex:1}.lesson .t small{display:block;color:var(--mute);font-weight:400;font-size:14px}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--teal)}
+.back{background:none;color:var(--redd);padding:8px 0}
+.how{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 18px;margin:12px 0 18px}
+.how summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}
+.how ol{padding-left:22px;margin:0 0 12px}.how li{margin:6px 0}
+.dia{display:block;width:100%;max-width:360px;margin:6px auto 10px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px clamp(16px,4vw,30px);text-align:center}
+.word{font-size:clamp(44px,11vw,72px);font-weight:800;line-height:1.05;margin:6px 0 4px;overflow-wrap:anywhere}
+.word mark{background:none;color:var(--redd)}
+.hint{color:var(--mute);font-size:15px;min-height:1.5em}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 0}
+.b1{background:var(--red);color:#fff}.b2{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.rec{background:var(--ink);color:var(--bg);min-width:150px}.rec.on{background:var(--red);color:#fff;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.7}}@media(prefers-reduced-motion:reduce){.rec.on{animation:none}}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
+.rate button{color:#fff;font-size:18px;padding:14px 6px}
+.g{background:var(--teal)}.c{background:var(--amber)}.x{background:#8b6f66}
+.meter{display:flex;justify-content:space-between;color:var(--mute);font-size:15px;margin:14px 2px 0}
+.toast{background:var(--teal);color:#fff;border-radius:14px;padding:12px 16px;margin:0 0 14px;font-weight:600}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.pick button{font-size:28px;padding:18px;background:var(--bg);color:var(--ink);border:2px solid var(--line)}
+.pick button.right{border-color:var(--teal);background:var(--teal);color:#fff}.pick button.wrong{border-color:var(--red)}
+.file{display:none}
+.note{font-size:14px;color:var(--mute);margin-top:22px}
+.set{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 18px;margin-top:28px}
+.set label{display:flex;gap:10px;align-items:center;min-height:44px}
+.set input[type=checkbox]{width:22px;height:22px}
+</style>
+</head>
+<body>
+<div id="app"><header class="top"><div class="in"><div><h1>R You Ready?</h1><p>Loading your lessons…</p></div></div></header></div>
+<input type="file" accept="audio/*" capture class="file" id="fileRec">
+<script>
+{
+// ---------- Lesson content ----------
+const PAIRS=[["red","wed"],["rake","wake"],["ring","wing"],["rest","west"],["right","white"],["read","weed"],["rate","wait"],["rip","whip"],["row","woe"],["run","won"],["rag","wag"]];
+const U=[
+ {name:"Unit 0 · Ear training",sub:"Hear the difference before you say it.",lessons:[
+  {id:"e1",title:"R or W?",sub:"Listen and pick the word you hear",type:"quiz",gate:"open"},
+  {id:"e2",title:"Judge yourself",sub:"Record R words and rate each one",gate:"open",
+   steps:["Play the model, then record yourself.","Play yours back. Does it sound like the model, or more like a W (\"wed\" for \"red\")?","Be honest: \"close\" is a useful answer."],
+   items:["red","rake","ring","rest","right","read","rate","rip","row","run"]}]},
+ {name:"Unit 1 · Find the R",sub:"Try each trick. Keep the one that sounds right for you.",lessons:[
+  {id:"f1",title:"Bunched R",sub:"Back of the tongue up high",gate:"open",dia:"bunch",
+   steps:["Say \"ee\". Feel the sides of your tongue touching your upper back teeth. Keep them there the whole time.","Pull the whole tongue back and bunch the middle up high, like a hill. The tip can stay low.","Make the tongue firm, not floppy.","Keep your lips relaxed. A tight \"oo\" kiss turns R into W. Check in a mirror.","Turn your voice on and hold it: \"errr\"."],
+   items:["errr","grrr","krrr","errr","her","grrr"]},
+  {id:"f2",title:"Curled-tip R",sub:"Tip up and slightly curled back",gate:"open",dia:"retro",
+   steps:["Lift the tongue tip up toward the bump behind your top front teeth, without touching it.","Curl the tip back a little, like a small wave.","Press the sides of your tongue against your upper back teeth.","Lips relaxed, not rounded. Hold it and voice: \"rrr\"."],
+   items:["errr","rrr","errr","her","rrr","fur"]},
+  {id:"f3",title:"Slide from EE",sub:"Start on \"ee\" and glide into R",gate:"open",dia:"bunch",
+   steps:["Hold \"eeee\".","While still saying it, slowly slide your tongue back and up. Keep the sides on your back teeth.","Listen for the moment \"eeee\" turns into \"errr\". Stop there and hold it.","Repeat until you can find that spot quickly."],
+   items:["eeerrr","eeerrr","earrr","eeerrr","ear","deer"]},
+  {id:"f4",title:"Growl and K trick",sub:"Use a sound that already puts the tongue back",gate:"open",dia:"bunch",
+   steps:["Say \"k\". Notice the back of your tongue is up high.","Say \"k\" and slide straight into \"rrr\": \"krrr\".","Now growl like a dog: \"grrr\". Same spot.","Try dropping the k or g: just \"rrr\"."],
+   items:["krrr","grrr","krrr","grrr","rrr","core"]}]},
+ {name:"Unit 2 · ER on its own",sub:"Unlocks when any Find-the-R lesson has 5 good tries.",lessons:[
+  {id:"r1",title:"Hold the ER",sub:"A strong \"errr\" for 3 seconds",gate:"u1",
+   steps:["Use the tongue shape that worked best for you.","Hold \"errr\" for a slow count of three.","It should sound like the middle of \"her\", not like \"uh\" or \"oo\"."],
+   items:["errr","errr","errr","errr","errr","errr"]},
+  {id:"r2",title:"ER syllables",sub:"er, ur and friends",gate:"prev",
+   steps:["Say the R part a little longer at first, then speed up.","Keep the tongue sides on the back teeth through the whole syllable."],
+   items:["er","ur","ker","ger","ter","per","ser","fer","ler","mer"]},
+  {id:"r3",title:"ER words",sub:"her, bird, girl…",gate:"prev",
+   steps:["Stretch the ER sound the first time, then say the word normally.","Watch the words with \"ir\" and \"or\" spellings: they use the same ER sound."],
+   items:["her","fur","bird","word","girl","nurse","turn","first","shirt","purple","hurt","learn","world","early"]}]},
+ {name:"Unit 3 · Starting R",sub:"R at the start of a syllable.",lessons:[
+  {id:"p1",title:"R syllables",sub:"ra, ree, ro…",gate:"prev",
+   steps:["Get your R ready before you start (tongue back, sides up), then add the vowel.","Try a tiny \"errr\" first: \"errr-ah\" becomes \"rah\".","Lips stay relaxed, so it never turns into \"wah\"."],
+   items:["rah","ree","roe","roo","ray","rye","rih","reh"]},
+  {id:"p2",title:"Short R words",sub:"red, run, rock…",gate:"prev",
+   steps:["Set the tongue first, then say the word.","If it slips into W, go back to \"errr-ed\" and blend it faster."],
+   items:["red","run","rock","rain","ride","road","rug","rope","ring","room","read","rest","rice","rose"]},
+  {id:"p3",title:"Longer R words",sub:"rabbit, rocket, rainbow…",gate:"prev",
+   steps:["Say the word slowly the first time, then at normal speed.","Only the R needs your attention; let the rest come naturally."],
+   items:["rabbit","rocket","ruby","river","rainbow","robot","ribbon","recess","radio","racing","reading","raccoon"]},
+  {id:"p4",title:"R in the middle",sub:"carrot, arrow, very…",gate:"prev",
+   steps:["Find the R in the middle of the word and give it a little extra time.","Break it up if needed: \"ca… rrot\", then join it."],
+   items:["carrot","arrow","very","sorry","parrot","around","zero","tomorrow","forest","story","marry","hero"]}]}
+];
+const ALL=U.flatMap(u=>u.lessons);
+const GOAL=50, WINDOW=20, PASS=.8;
+
+// ---------- Storage ----------
+const KEY="ryr.v1";
+let S={lessons:{},days:{},unlockAll:false,slow:false};
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const L=id=>S.lessons[id]||(S.lessons[id]={r:[],total:0});
+function addTry(id,score){const l=L(id);l.r.push(score);if(l.r.length>40)l.r=l.r.slice(-40);l.total++;S.days[today()]=(S.days[today()]||0)+1;save()}
+const recent=id=>L(id).r.slice(-WINDOW);
+const acc=id=>{const r=recent(id);return r.length?r.filter(x=>x===2).length/r.length:0};
+const mastered=id=>recent(id).length>=WINDOW&&acc(id)>=PASS;
+const goodCount=id=>L(id).r.filter(x=>x===2).length;
+function unlocked(i){if(S.unlockAll)return true;const les=ALL[i];
+ if(les.gate==="open")return true;
+ if(les.gate==="u1")return ["f1","f2","f3","f4"].some(id=>goodCount(id)>=5);
+ return mastered(ALL[i-1].id)}
+function streak(){let n=0;const d=new Date();if(!S.days[today()])d.setDate(d.getDate()-1);
+ for(;;){const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(S.days[k]){n++;d.setDate(d.getDate()-1)}else break}return n}
+
+// ---------- Parent model recordings (IndexedDB) ----------
+let dbp=null;
+function db(){if(dbp)return dbp;dbp=new Promise((ok,no)=>{try{const r=indexedDB.open("ryr",1);r.onupgradeneeded=()=>r.result.createObjectStore("models");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}});return dbp}
+async function getModel(w){try{const d=await db();return await new Promise(ok=>{const q=d.transaction("models").objectStore("models").get(w);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function putModel(w,blob){try{const d=await db();d.transaction("models","readwrite").objectStore("models").put(blob,w)}catch(e){}}
+
+// ---------- Audio ----------
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ttsText=w=>w.replace(/r{3,}/g,"rr").replace(/^errr?$/,"err").replace(/^eeerr?$/,"ear");
+function speak(w,slow){return new Promise(ok=>{try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(ttsText(w));u.lang="en-US";u.rate=slow?.6:.9;
+ const v=s.getVoices().find(v=>/en-US/i.test(v.lang)&&/Samantha|Google US|Aria|Jenny/i.test(v.name))||s.getVoices().find(v=>/en-US/i.test(v.lang));if(v)u.voice=v;u.onend=ok;u.onerror=ok;s.speak(u)}catch(e){ok()}})}
+function playBlob(b,slow){return new Promise(ok=>{const a=new Audio(URL.createObjectURL(b));a.preservesPitch=true;a.playbackRate=slow?.7:1;a.onended=ok;a.onerror=ok;a.play().catch(ok)})}
+async function playModel(w,slow){const b=await getModel(w);return b?playBlob(b,slow):speak(w,slow)}
+let stream=null,rec=null,chunks=[],micOK=!!(navigator.mediaDevices&&window.MediaRecorder);
+async function startRec(onDone){try{stream=stream||await navigator.mediaDevices.getUserMedia({audio:true});
+ chunks=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+ rec.onstop=()=>onDone(new Blob(chunks,{type:rec.mimeType||"audio/webm"}));rec.start();return true}catch(e){micOK=false;return false}}
+const stopRec=()=>{if(rec&&rec.state==="recording")rec.stop()};
+
+// ---------- Views ----------
+const app=document.getElementById("app"),fileRec=document.getElementById("fileRec");
+let view={name:"home"},toast="";
+function ring(){const n=S.days[today()]||0,p=Math.min(1,n/GOAL),C=2*Math.PI*50;
+ return `<div class="ring" aria-label="${n} of ${GOAL} tries today"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*p} ${C}"/></svg><b>${n}<small>of ${GOAL} today</small></b></div>`}
+function header(sub){return `<header class="top"><div class="in"><div><h1>R You Ready?</h1><p>${esc(sub)}</p></div>${ring()}</div></header>`}
+function home(){let i=0;const st=streak();
+ app.innerHTML=header("Short practice, every day. 50 careful tries beats an hour of rushing.")+`<main>
+ ${toast?`<div class="toast">${esc(toast)}</div>`:""}
+ <div class="stats"><span class="pill">Streak: ${st} day${st===1?"":"s"}</span><span class="pill">All-time tries: ${ALL.reduce((a,l)=>a+L(l.id).total,0)}</span><span class="pill">Lessons mastered: ${ALL.filter(l=>mastered(l.id)).length} of ${ALL.length}</span></div>
+ ${U.map(u=>`<h2>${esc(u.name)}</h2><p class="unit">${esc(u.sub)}</p><div class="lessons">${u.lessons.map(l=>{const k=i++,open=unlocked(k),m=mastered(l.id),r=recent(l.id);
+   return `<button class="lesson${m?" done":""}" data-k="${k}" ${open?"":"disabled"}><span class="n">${m?"✓":k+1}</span><span class="t">${esc(l.title)}<small>${open?esc(l.sub):"Locked: master the lesson before"}${r.length?` · ${Math.round(acc(l.id)*100)}% good in last ${r.length}`:""}</small>${r.length?`<span class="bar"><i style="width:${Math.round(acc(l.id)*100)}%"></i></span>`:""}</span></button>`}).join("")}</div>`).join("")}
+ <section class="set"><h2 style="margin-top:14px">Settings</h2>
+  <label><input type="checkbox" id="slow" ${S.slow?"checked":""}> Play model words slowly</label>
+  <label><input type="checkbox" id="ua" ${S.unlockAll?"checked":""}> Unlock all lessons (for a parent or speech therapist)</label>
+  <label><input type="checkbox" id="pm" ${S.parentMode?"checked":""}> Parent mode: record your own model voice for each word</label>
+ </section>
+ <p class="note">A lesson is mastered at 80% "Good" over the last ${WINDOW} tries. Progress is saved in this browser only. This app is for practice and works best alongside a licensed speech-language pathologist.</p></main>`;
+ toast="";
+ app.querySelectorAll(".lesson").forEach(b=>b.onclick=()=>openLesson(+b.dataset.k));
+ app.querySelector("#slow").onchange=e=>{S.slow=e.target.checked;save()};
+ app.querySelector("#ua").onchange=e=>{S.unlockAll=e.target.checked;save();home()};
+ app.querySelector("#pm").onchange=e=>{S.parentMode=e.target.checked;save()};
+}
+function openLesson(k){const l=ALL[k];view={name:"lesson",k,i:0,order:shuffle(l.items||[]),blob:null,q:null,session:0};
+ if(l.type==="quiz")newQ();render();window.scrollTo(0,0)}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function newQ(){const p=PAIRS[Math.floor(Math.random()*PAIRS.length)];view.q={p:shuffle(p),ans:p[Math.random()<.5?0:1],picked:null}}
+const hl=w=>esc(w).replace(/(r+)/gi,"<mark>$1</mark>");
+function dia(kind){const tongue=kind==="retro"
+ ?"M40,112 Q52,82 66,58 Q72,48 80,46 Q84,52 78,58 Q96,74 128,74 Q160,72 168,96 L160,118 L40,118 Z"
+ :"M40,112 Q58,98 82,88 Q112,40 150,50 Q172,62 168,96 L160,118 L40,118 Z";
+ const cap=kind==="retro"?"Curled-tip R: the tip lifts up toward the roof of the mouth and curls back a little.":"Bunched R: the middle and back of the tongue bunch up high; the tip stays low.";
+ return `<svg class="dia" viewBox="0 0 220 128" role="img" aria-label="${cap}"><path d="M20,52 L36,44 Q90,18 150,26 Q178,32 196,54" fill="none" stroke="currentColor" stroke-width="3" opacity=".55"/><path d="M36,44 L34,58" stroke="currentColor" stroke-width="5" opacity=".55"/><text x="120" y="16" font-size="10" fill="currentColor" opacity=".7">roof of mouth</text><text x="2" y="72" font-size="10" fill="currentColor" opacity=".7">teeth</text><path d="${tongue}" fill="#e2412b" opacity=".85"/></svg><p class="hint" style="text-align:center;margin:0 0 8px">${cap} (Side view, lips on the left.)</p>`}
+function render(){if(view.name==="home")return home();const l=ALL[view.k];
+ const how=l.steps?`<details class="how" ${L(l.id).total<5?"open":""}><summary>How to do it</summary>${l.dia?dia(l.dia):""}<ol>${l.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></details>`:"";
+ const top=header(`${l.title} · ${Math.round(acc(l.id)*100)}% good in last ${recent(l.id).length||0} tries`);
+ if(l.type==="quiz"){const q=view.q;
+  app.innerHTML=top+`<main><button class="back" id="back">← All lessons</button><div class="card"><p class="hint">Tap play, listen, then pick the word you heard.</p>
+   <div class="row"><button class="b1" id="play">▶ Play word</button><button class="b2" id="slowp">Play slowly</button></div>
+   <div class="pick">${q.p.map(w=>`<button data-w="${esc(w)}" class="${q.picked?(w===q.ans?"right":w===q.picked?"wrong":""):""}">${esc(w)}</button>`).join("")}</div>
+   <p class="hint" style="margin-top:14px">${q.picked?(q.picked===q.ans?"Yes! That was \""+esc(q.ans)+"\".":"Not quite. It was \""+esc(q.ans)+"\". Listen again.")+" Next one is ready.":""}</p>
+   ${q.picked?`<div class="row"><button class="b1" id="next">Next word</button></div>`:""}
+   <div class="meter"><span>This session: ${view.session} answered</span><span>Daily goal: ${S.days[today()]||0}/${GOAL}</span></div></div>
+   <p class="note">The model voice here is the device's built-in voice. It is good at R versus W but cannot show subtler R errors.</p></main>`;
+  app.querySelector("#play").onclick=()=>speak(q.ans,false);
+  app.querySelector("#slowp").onclick=()=>speak(q.ans,true);
+  app.querySelectorAll(".pick button").forEach(b=>b.onclick=()=>{if(q.picked)return;q.picked=b.dataset.w;view.session++;addTry(l.id,q.picked===q.ans?2:0);render()});
+  const nx=app.querySelector("#next");if(nx)nx.onclick=()=>{newQ();render();speak(view.q.ans,S.slow)};
+  app.querySelector("#back").onclick=()=>{view={name:"home"};home()};return}
+ const w=view.order[view.i%view.order.length];
+ app.innerHTML=top+`<main><button class="back" id="back">← All lessons</button>${toast?`<div class="toast">${esc(toast)}</div>`:""}${how}
+  <div class="card"><div class="hint">Try ${view.session+1} this session</div><div class="word">${hl(w)}</div>
+  <div class="row"><button class="b2" id="model">▶ Hear it</button><button class="rec" id="rec">● Record</button><button class="b2" id="mine" ${view.blob?"":"disabled"}>▶ Hear mine</button></div>
+  <div class="row"><button class="b2" id="both" ${view.blob?"":"disabled"}>Model, then mine</button></div>
+  <p class="hint" id="msg">${micOK?"Listen, record, then compare.":"Microphone isn't available here, so use the button below to record with your phone, or just say it out loud and rate it."}</p>
+  ${micOK?"":`<div class="row"><button class="b2" id="up">Record with phone recorder</button></div>`}
+  <p style="margin:18px 0 0;font-weight:600">How did your R sound?</p>
+  <div class="rate"><button class="g" data-s="2">Good</button><button class="c" data-s="1">Close</button><button class="x" data-s="0">Not yet</button></div>
+  ${S.parentMode?`<div class="row"><button class="b2" id="pmrec">Parent: record model for "${esc(w)}"</button></div>`:""}
+  <div class="meter"><span>Good in last ${WINDOW}: ${Math.round(acc(l.id)*100)}%</span><span>Daily goal: ${S.days[today()]||0}/${GOAL}</span></div></div></main>`;
+ toast="";const $=s=>app.querySelector(s),msg=$("#msg");
+ $("#back").onclick=()=>{stopRec();view={name:"home"};home()};
+ $("#model").onclick=()=>playModel(w,S.slow);
+ $("#mine").onclick=()=>view.blob&&playBlob(view.blob);
+ $("#both").onclick=async()=>{await playModel(w,S.slow);if(view.blob)await playBlob(view.blob)};
+ const rb=$("#rec");let timer=null;
+ rb.onclick=async()=>{if(rec&&rec.state==="recording"){clearTimeout(timer);stopRec();return}
+  const ok=await startRec(b=>{rb.classList.remove("on");rb.textContent="● Record again";view.blob=b;$("#mine").disabled=false;$("#both").disabled=false;msg.textContent="Now compare: is yours like the model?"});
+  if(!ok){msg.textContent="The microphone was blocked. Allow it in your browser settings, or use the phone recorder button.";render();return}
+  rb.classList.add("on");rb.textContent="■ Stop";msg.textContent="Recording… say the word.";timer=setTimeout(stopRec,4000)};
+ const up=$("#up");if(up)up.onclick=()=>{fileRec.onchange=()=>{const f=fileRec.files[0];if(f){view.blob=f;render();app.querySelector("#msg").textContent="Got it. Now compare it with the model."}fileRec.value=""};fileRec.click()};
+ const pm=$("#pmrec");if(pm)pm.onclick=async()=>{if(rec&&rec.state==="recording"){stopRec();return}
+  const ok=await startRec(async b=>{await putModel(w,b);pm.textContent="Saved. Record again?";msg.textContent="Your recording is now the model for this word."});
+  if(ok){pm.textContent="■ Stop (parent)";setTimeout(stopRec,4000)}};
+ app.querySelectorAll(".rate button").forEach(b=>b.onclick=()=>{stopRec();const before=mastered(l.id);addTry(l.id,+b.dataset.s);view.session++;view.i++;view.blob=null;
+  if(!before&&mastered(l.id)){toast=`You mastered "${l.title}"! The next lesson is unlocked.`;view={name:"home"};home();window.scrollTo(0,0);return}
+  if((S.days[today()]||0)===GOAL)toast="Daily goal reached! Great work.";render()});
+}
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{};
+home();
+}
+</script>
+</body>
+</html>
