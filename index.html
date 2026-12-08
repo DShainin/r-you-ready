@@ -13,7 +13,7 @@
    PICTURE: the practice card itself (big word, model, record, rate); on home, today's goal ring.
    COLOUR and TYPE: tomato red band, cream paper, teal for "good"; Lexend (built for easy reading).
    LAYOUT: one calm column up to 760px; header band full width; stacks naturally on phones. */
-:root{--c1:#e2412b;--c2:#ff8a3d;color-scheme:light dark;--bg:light-dark(#fff8f1,#1c1412);--card:light-dark(#ffffff,#2a201d);--ink:light-dark(#2b1a14,#f8ece4);--mute:light-dark(#7a6158,#c3aca2);--red:#e2412b;--redd:light-dark(var(--c1),var(--c2));--teal:light-dark(#0d7f80,#43c6c4);--amber:light-dark(#b86e00,#f0b14a);--line:light-dark(#efd9cc,#41322d)}
+:root{--c1:#e2412b;--c2:#ff8a3d;color-scheme:light dark;--bg:light-dark(color-mix(in srgb,var(--c1) 6%,#f8fafc),color-mix(in srgb,var(--c1) 10%,#11141c));--card:light-dark(#ffffff,color-mix(in srgb,var(--c1) 12%,#1b1f2a));--ink:light-dark(#1d2230,#eef1f7);--mute:light-dark(#5d6577,#a9b1c2);--red:#e2412b;--redd:light-dark(var(--c1),var(--c2));--teal:light-dark(#0d7f80,#2bb5b2);--amber:light-dark(#c27400,#e8a23a);--line:light-dark(color-mix(in srgb,var(--c1) 14%,#e3e7ef),color-mix(in srgb,var(--c1) 22%,#2c3242))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
@@ -76,7 +76,7 @@ h2{font-size:24px;margin:26px 0 10px;line-height:1.2}
 @keyframes pulse{50%{opacity:.7}}@media(prefers-reduced-motion:reduce){.rec.on{animation:none}}
 .rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
 .rate button{color:#fff;font-size:18px;padding:14px 6px}
-.g{background:var(--teal)}.c{background:var(--amber)}.x{background:#8b6f66}
+.g{background:var(--teal)}.c{background:var(--amber)}.x{background:#64748b}
 .meter{display:flex;justify-content:space-between;color:var(--mute);font-size:15px;margin:14px 2px 0}
 .toast{background:var(--teal);color:#fff;border-radius:14px;padding:12px 16px;margin:0 0 14px;font-weight:600}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
