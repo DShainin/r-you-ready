@@ -153,7 +153,8 @@ const ttsText=w=>w.replace(/r{3,}/g,"rr").replace(/^errr?$/,"err").replace(/^eee
 function speak(w,slow){return new Promise(ok=>{try{const s=speechSynthesis;s.cancel();setTimeout(()=>{const u=new SpeechSynthesisUtterance(ttsText(w));u.lang="en-US";u.rate=slow?.6:.9;
  const v=s.getVoices().find(v=>/en-US/i.test(v.lang)&&/Samantha|Google US|Aria|Jenny/i.test(v.name))||s.getVoices().find(v=>/en-US/i.test(v.lang));if(v)u.voice=v;u.onend=ok;u.onerror=ok;s.speak(u)},60)}catch(e){ok()}})}
 function playBlob(b,slow){return new Promise(ok=>{const a=new Audio(URL.createObjectURL(b));a.preservesPitch=true;a.playbackRate=slow?.7:1;a.onended=ok;a.onerror=ok;a.play().catch(ok)})}
-const clip=w=>"audio/"+encodeURIComponent(w)+".mp3";
+const ALIAS={errr:"her",rrr:"her",grrr:"ger",krrr:"ker",eeerrr:"ear",earrr:"ear"};
+const clip=w=>"audio/"+encodeURIComponent(ALIAS[w]||w)+".mp3";
 function playURL(u,slow){return new Promise((ok,no)=>{const a=new Audio(u);a.preservesPitch=true;a.playbackRate=slow?.7:1;a.onended=()=>ok(true);a.onerror=()=>no();a.play().catch(no)})}
 async function playModel(w,slow){const b=await getModel(w);if(b)return playBlob(b,slow);
  try{return await playURL(clip(w),slow)}catch(e){return speak(w,slow)}}
@@ -215,7 +216,7 @@ function render(){if(view.name==="home")return home();const l=ALL[view.k];
   app.querySelector("#back").onclick=()=>{view={name:"home"};home()};return}
  const w=view.order[view.i%view.order.length];
  app.innerHTML=top+`<main><button class="back" id="back">← All lessons</button>${toast?`<div class="toast">${esc(toast)}</div>`:""}${how}
-  <div class="card"><div class="hint">Try ${view.session+1} this session</div><div class="word">${hl(w)}</div>
+  <div class="card"><div class="hint">Try ${view.session+1} this session</div><div class="word">${hl(w)}</div>${ALIAS[w]?`<div class="hint">Model plays "${esc(ALIAS[w])}". Copy its R, then hold it.</div>`:""}
   <div class="row"><button class="b2" id="model">▶ Hear it</button><button class="rec" id="rec">● Record</button><button class="b2" id="mine" ${view.blob?"":"disabled"}>▶ Hear mine</button></div>
   <div class="row"><button class="b2" id="both" ${view.blob?"":"disabled"}>Model, then mine</button></div>
   <p class="hint" id="msg">${micOK?"Listen, record, then compare.":"Microphone isn't available here, so use the button below to record with your phone, or just say it out loud and rate it."}</p>
