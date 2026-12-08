@@ -150,10 +150,13 @@ async function putModel(w,blob){try{const d=await db();d.transaction("models","r
 // ---------- Audio ----------
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ttsText=w=>w.replace(/r{3,}/g,"rr").replace(/^errr?$/,"err").replace(/^eeerr?$/,"ear");
-function speak(w,slow){return new Promise(ok=>{try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(ttsText(w));u.lang="en-US";u.rate=slow?.6:.9;
- const v=s.getVoices().find(v=>/en-US/i.test(v.lang)&&/Samantha|Google US|Aria|Jenny/i.test(v.name))||s.getVoices().find(v=>/en-US/i.test(v.lang));if(v)u.voice=v;u.onend=ok;u.onerror=ok;s.speak(u)}catch(e){ok()}})}
+function speak(w,slow){return new Promise(ok=>{try{const s=speechSynthesis;s.cancel();setTimeout(()=>{const u=new SpeechSynthesisUtterance(ttsText(w));u.lang="en-US";u.rate=slow?.6:.9;
+ const v=s.getVoices().find(v=>/en-US/i.test(v.lang)&&/Samantha|Google US|Aria|Jenny/i.test(v.name))||s.getVoices().find(v=>/en-US/i.test(v.lang));if(v)u.voice=v;u.onend=ok;u.onerror=ok;s.speak(u)},60)}catch(e){ok()}})}
 function playBlob(b,slow){return new Promise(ok=>{const a=new Audio(URL.createObjectURL(b));a.preservesPitch=true;a.playbackRate=slow?.7:1;a.onended=ok;a.onerror=ok;a.play().catch(ok)})}
-async function playModel(w,slow){const b=await getModel(w);return b?playBlob(b,slow):speak(w,slow)}
+const clip=w=>"audio/"+encodeURIComponent(w)+".mp3";
+function playURL(u,slow){return new Promise((ok,no)=>{const a=new Audio(u);a.preservesPitch=true;a.playbackRate=slow?.7:1;a.onended=()=>ok(true);a.onerror=()=>no();a.play().catch(no)})}
+async function playModel(w,slow){const b=await getModel(w);if(b)return playBlob(b,slow);
+ try{return await playURL(clip(w),slow)}catch(e){return speak(w,slow)}}
 let stream=null,rec=null,chunks=[],micOK=!!(navigator.mediaDevices&&window.MediaRecorder);
 async function startRec(onDone){try{stream=stream||await navigator.mediaDevices.getUserMedia({audio:true});
  chunks=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
@@ -204,11 +207,11 @@ function render(){if(view.name==="home")return home();const l=ALL[view.k];
    <p class="hint" style="margin-top:14px">${q.picked?(q.picked===q.ans?"Yes! That was \""+esc(q.ans)+"\".":"Not quite. It was \""+esc(q.ans)+"\". Listen again.")+" Next one is ready.":""}</p>
    ${q.picked?`<div class="row"><button class="b1" id="next">Next word</button></div>`:""}
    <div class="meter"><span>This session: ${view.session} answered</span><span>Daily goal: ${S.days[today()]||0}/${GOAL}</span></div></div>
-   <p class="note">The model voice here is the device's built-in voice. It is good at R versus W but cannot show subtler R errors.</p></main>`;
-  app.querySelector("#play").onclick=()=>speak(q.ans,false);
-  app.querySelector("#slowp").onclick=()=>speak(q.ans,true);
+   <p class="note">The model voice is a natural-sounding AI voice. It shows R versus W clearly but cannot show subtler R errors.</p></main>`;
+  app.querySelector("#play").onclick=()=>playModel(q.ans,false);
+  app.querySelector("#slowp").onclick=()=>playModel(q.ans,true);
   app.querySelectorAll(".pick button").forEach(b=>b.onclick=()=>{if(q.picked)return;q.picked=b.dataset.w;view.session++;addTry(l.id,q.picked===q.ans?2:0);render()});
-  const nx=app.querySelector("#next");if(nx)nx.onclick=()=>{newQ();render();speak(view.q.ans,S.slow)};
+  const nx=app.querySelector("#next");if(nx)nx.onclick=()=>{newQ();render();playModel(view.q.ans,S.slow)};
   app.querySelector("#back").onclick=()=>{view={name:"home"};home()};return}
  const w=view.order[view.i%view.order.length];
  app.innerHTML=top+`<main><button class="back" id="back">← All lessons</button>${toast?`<div class="toast">${esc(toast)}</div>`:""}${how}
