@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>R You Ready?</title>
-<meta name="claude:search" content="A practice app for learning to say the R sound. Lessons move from ear training and finding the tongue position to syllables and words. Each word has a model voice, a record button, playback and a self-rating, with daily goals and a streak. Looks like a bright red and cream workbook with lesson cards.">
+<meta name="claude:search" content="A colorful practice app for learning to say the R sound. Lessons sit on a color-coded path, from ear training and finding the tongue position to syllables and words. Each word has a model voice, recording, playback and self-rating, with XP levels, badges, confetti rewards, a daily goal ring and a streak. Users pick a name and a color theme.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -13,14 +13,14 @@
    PICTURE: the practice card itself (big word, model, record, rate); on home, today's goal ring.
    COLOUR and TYPE: tomato red band, cream paper, teal for "good"; Lexend (built for easy reading).
    LAYOUT: one calm column up to 760px; header band full width; stacks naturally on phones. */
-:root{color-scheme:light dark;--bg:light-dark(#fff8f1,#1c1412);--card:light-dark(#ffffff,#2a201d);--ink:light-dark(#2b1a14,#f8ece4);--mute:light-dark(#7a6158,#c3aca2);--red:#e2412b;--redd:light-dark(#b8301d,#ff7a63);--teal:light-dark(#0d7f80,#43c6c4);--amber:light-dark(#b86e00,#f0b14a);--line:light-dark(#efd9cc,#41322d)}
+:root{--c1:#e2412b;--c2:#ff8a3d;color-scheme:light dark;--bg:light-dark(#fff8f1,#1c1412);--card:light-dark(#ffffff,#2a201d);--ink:light-dark(#2b1a14,#f8ece4);--mute:light-dark(#7a6158,#c3aca2);--red:#e2412b;--redd:light-dark(var(--c1),var(--c2));--teal:light-dark(#0d7f80,#43c6c4);--amber:light-dark(#b86e00,#f0b14a);--line:light-dark(#efd9cc,#41322d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit}
 button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 16px;font-weight:600}
 button:focus-visible,summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-.top{background:var(--red);color:#fff;padding:22px max(5vw,16px) 26px}
+.top{background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff;padding:22px max(5vw,16px) 26px}
 .top .in{max-width:760px;margin:auto;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .top h1{font-size:clamp(34px,7vw,52px);line-height:1.05;margin:0;font-weight:800;flex:1 1 260px}
 .top p{margin:6px 0 0;opacity:.9;font-size:16px}
@@ -32,13 +32,33 @@ main{max-width:760px;margin:auto;padding:20px max(4vw,14px) 60px}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
 .pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:15px}
 h2{font-size:24px;margin:26px 0 10px;line-height:1.2}
+.ub{background:var(--uc);color:#fff;border-radius:18px;padding:14px 18px;margin:28px 0 12px}.ub h2{margin:0;font-size:22px}.ub p{margin:2px 0 0;font-size:15px;opacity:.92}
+.lvl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:15px}.lvl b{font-weight:800}
+.lb{flex:1 1 140px;height:12px;background:rgba(255,255,255,.3);border-radius:9px;overflow:hidden}.lb i{display:block;height:100%;background:#fff;border-radius:9px}
+.badges{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory}
+.bd{flex:none;width:92px;text-align:center;font-size:13px;line-height:1.25;scroll-snap-align:start}
+.bd i{display:grid;place-content:center;width:72px;height:72px;margin:0 auto 6px;border-radius:50%;font-style:normal;font-weight:800;font-size:20px;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2));box-shadow:0 4px 0 rgba(0,0,0,.2);border:4px solid #fff3}
+.bd.off i{background:none;border:3px dashed var(--line);color:var(--mute);box-shadow:none}.bd.off{color:var(--mute)}
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 14px}.sw button{width:52px;height:52px;border-radius:50%;padding:0;border:3px solid transparent}.sw button[aria-pressed=true]{border-color:var(--ink);transform:scale(1.08)}
+.nm{width:100%;max-width:340px;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+.pt{position:absolute;width:10px;height:10px;border-radius:3px;animation:pop .8s ease-out forwards}
+@keyframes pop{to{transform:translate(var(--dx),var(--dy)) rotate(260deg);opacity:0}}
+.cf{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall var(--t) linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+.xpf{position:absolute;font-weight:800;font-size:22px;color:var(--teal);animation:up .9s ease-out forwards}
+@keyframes up{to{transform:translateY(-70px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pt,.cf,.xpf{display:none}}
 .unit{color:var(--mute);font-size:15px;margin:-6px 0 10px}
 .lessons{display:grid;gap:10px}
 .lesson{display:flex;gap:14px;align-items:center;text-align:left;width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:14px 16px}
-.lesson:hover:not(:disabled){border-color:var(--red)}
+.lesson:hover:not(:disabled){border-color:var(--uc)}
 .lesson:disabled{opacity:.55;cursor:not-allowed}
-.lesson .n{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-content:center;background:var(--bg);font-weight:800;color:var(--redd)}
-.lesson.done .n{background:var(--teal);color:#fff}
+.lesson{position:relative;border-left:6px solid var(--uc)}
+.lesson:not(:first-child)::before{content:"";position:absolute;left:34px;top:-13px;height:12px;border-left:4px dotted var(--uc)}
+.lesson .n{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-content:center;background:var(--uc);color:#fff;font-weight:800;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.lesson:disabled .n{background:var(--line);color:var(--mute);box-shadow:none}
+.lesson.done .n{background:var(--uc);outline:3px solid var(--uc);outline-offset:2px}
 .lesson .t{flex:1}.lesson .t small{display:block;color:var(--mute);font-weight:400;font-size:14px}
 .bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--teal)}
 .back{background:none;color:var(--redd);padding:8px 0}
@@ -51,7 +71,7 @@ h2{font-size:24px;margin:26px 0 10px;line-height:1.2}
 .word mark{background:none;color:var(--redd)}
 .hint{color:var(--mute);font-size:15px;min-height:1.5em}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 0}
-.b1{background:var(--red);color:#fff}.b2{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.b1{background:var(--c1);color:#fff}.b2{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 .rec{background:var(--ink);color:var(--bg);min-width:150px}.rec.on{background:var(--red);color:#fff;animation:pulse 1s infinite}
 @keyframes pulse{50%{opacity:.7}}@media(prefers-reduced-motion:reduce){.rec.on{animation:none}}
 .rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
@@ -71,18 +91,18 @@ h2{font-size:24px;margin:26px 0 10px;line-height:1.2}
 </head>
 <body>
 <div id="app"><header class="top"><div class="in"><div><h1>R You Ready?</h1><p>Loading your lessons…</p></div></div></header></div>
-<input type="file" accept="audio/*" capture class="file" id="fileRec">
+<input type="file" accept="audio/*" capture class="file" id="fileRec"><div id="fx" aria-hidden="true"></div>
 <script>
 {
 // ---------- Lesson content ----------
 const PAIRS=[["red","wed"],["rake","wake"],["ring","wing"],["rest","west"],["right","white"],["read","weed"],["rate","wait"],["rip","whip"],["row","woe"],["run","won"],["rag","wag"]];
 const U=[
- {name:"Unit 0 · Ear training",sub:"Hear the difference before you say it.",lessons:[
+ {color:"#e63973",short:"Sharp ears",name:"Unit 0 · Ear training",sub:"Hear the difference before you say it.",lessons:[
   {id:"e1",title:"R or W?",sub:"Listen and pick the word you hear",type:"quiz",gate:"open"},
   {id:"e2",title:"Judge yourself",sub:"Record R words and rate each one",gate:"open",
    steps:["Play the model, then record yourself.","Play yours back. Does it sound like the model, or more like a W (\"wed\" for \"red\")?","Be honest: \"close\" is a useful answer."],
    items:["red","rake","ring","rest","right","read","rate","rip","row","run"]}]},
- {name:"Unit 1 · Find the R",sub:"Try each trick. Keep the one that sounds right for you.",lessons:[
+ {color:"#e8710a",short:"R finder",name:"Unit 1 · Find the R",sub:"Try each trick. Keep the one that sounds right for you.",lessons:[
   {id:"f1",title:"Bunched R",sub:"Back of the tongue up high",gate:"open",dia:"bunch",
    steps:["Say \"ee\". Feel the sides of your tongue touching your upper back teeth. Keep them there the whole time.","Pull the whole tongue back and bunch the middle up high, like a hill. The tip can stay low.","Make the tongue firm, not floppy.","Keep your lips relaxed. A tight \"oo\" kiss turns R into W. Check in a mirror.","Turn your voice on and hold it: \"errr\"."],
    items:["errr","grrr","krrr","errr","her","grrr"]},
@@ -95,7 +115,7 @@ const U=[
   {id:"f4",title:"Growl and K trick",sub:"Use a sound that already puts the tongue back",gate:"open",dia:"bunch",
    steps:["Say \"k\". Notice the back of your tongue is up high.","Say \"k\" and slide straight into \"rrr\": \"krrr\".","Now growl like a dog: \"grrr\". Same spot.","Try dropping the k or g: just \"rrr\"."],
    items:["krrr","grrr","krrr","grrr","rrr","core"]}]},
- {name:"Unit 2 · ER on its own",sub:"Unlocks when any Find-the-R lesson has 5 good tries.",lessons:[
+ {color:"#0e9f8e",short:"ER expert",name:"Unit 2 · ER on its own",sub:"Unlocks when any Find-the-R lesson has 5 good tries.",lessons:[
   {id:"r1",title:"Hold the ER",sub:"A strong \"errr\" for 3 seconds",gate:"u1",
    steps:["Use the tongue shape that worked best for you.","Hold \"errr\" for a slow count of three.","It should sound like the middle of \"her\", not like \"uh\" or \"oo\"."],
    items:["errr","errr","errr","errr","errr","errr"]},
@@ -105,7 +125,7 @@ const U=[
   {id:"r3",title:"ER words",sub:"her, bird, girl…",gate:"prev",
    steps:["Stretch the ER sound the first time, then say the word normally.","Watch the words with \"ir\" and \"or\" spellings: they use the same ER sound."],
    items:["her","fur","bird","word","girl","nurse","turn","first","shirt","purple","hurt","learn","world","early"]}]},
- {name:"Unit 3 · Starting R",sub:"R at the start of a syllable.",lessons:[
+ {color:"#3a6ee8",short:"R starter",name:"Unit 3 · Starting R",sub:"R at the start of a syllable.",lessons:[
   {id:"p1",title:"R syllables",sub:"ra, ree, ro…",gate:"prev",
    steps:["Get your R ready before you start (tongue back, sides up), then add the vowel.","Try a tiny \"errr\" first: \"errr-ah\" becomes \"rah\".","Lips stay relaxed, so it never turns into \"wah\"."],
    items:["rah","ree","roe","roo","ray","rye","rih","reh"]},
@@ -119,17 +139,26 @@ const U=[
    steps:["Find the R in the middle of the word and give it a little extra time.","Break it up if needed: \"ca… rrot\", then join it."],
    items:["carrot","arrow","very","sorry","parrot","around","zero","tomorrow","forest","story","marry","hero"]}]}
 ];
+U.forEach(u=>u.lessons.forEach(l=>l.color=u.color));
 const ALL=U.flatMap(u=>u.lessons);
 const GOAL=50, WINDOW=20, PASS=.8;
 
 // ---------- Storage ----------
 const KEY="ryr.v1";
-let S={lessons:{},days:{},unlockAll:false,slow:false};
+let S={lessons:{},days:{},unlockAll:false,slow:false,sfx:true,badges:{},goodRun:0};
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const THEMES=[["Tomato","#e2412b","#ff8a3d"],["Ocean","#1565c0","#00a8c6"],["Grape","#7b2cbf","#d63aaf"],["Mint","#0f8f6c","#5cbf5f"],["Sunset","#e8335f","#ff9f1c"],["Midnight","#2b2d42","#5c6bc0"]];
+function applyTheme(){const t=THEMES.find(t=>t[0]===S.theme)||THEMES[0];const r=document.documentElement.style;r.setProperty("--c1",t[1]);r.setProperty("--c2",t[2])}
+const PTS={2:10,1:5,0:2};
+const LEVELS=[[0,"Rookie"],[200,"Rising Star"],[600,"R Rider"],[1500,"R Pro"],[3000,"R Hero"],[6000,"R Legend"]];
+function level(){let i=0;while(i+1<LEVELS.length&&S.xp>=LEVELS[i+1][0])i++;return i}
 const L=id=>S.lessons[id]||(S.lessons[id]={r:[],total:0});
-function addTry(id,score){const l=L(id);l.r.push(score);if(l.r.length>40)l.r=l.r.slice(-40);l.total++;S.days[today()]=(S.days[today()]||0)+1;save()}
+if(S.xp==null)S.xp=Object.values(S.lessons).reduce((a,l)=>a+l.r.reduce((b,x)=>b+PTS[x],0)+(l.total-l.r.length)*5,0);
+function addTry(id,score){const l=L(id);l.r.push(score);if(l.r.length>40)l.r=l.r.slice(-40);l.total++;S.days[today()]=(S.days[today()]||0)+1;
+ S.goodRun=score===2?(S.goodRun||0)+1:0;S.xp+=PTS[score];save()}
+const tot=()=>ALL.reduce((a,l)=>a+L(l.id).total,0);
 const recent=id=>L(id).r.slice(-WINDOW);
 const acc=id=>{const r=recent(id);return r.length?r.filter(x=>x===2).length/r.length:0};
 const mastered=id=>recent(id).length>=WINDOW&&acc(id)>=PASS;
@@ -140,6 +169,31 @@ function unlocked(i){if(S.unlockAll)return true;const les=ALL[i];
  return mastered(ALL[i-1].id)}
 function streak(){let n=0;const d=new Date();if(!S.days[today()])d.setDate(d.getDate()-1);
  for(;;){const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(S.days[k]){n++;d.setDate(d.getDate()-1)}else break}return n}
+
+const BADGES=[
+ {id:"first",label:"1",name:"First try",d:"Rate your first word",t:()=>tot()>=1},
+ {id:"goal",label:"50",name:"Goal getter",d:"50 tries in one day",t:()=>Object.values(S.days).some(n=>n>=GOAL)},
+ {id:"s3",label:"3d",name:"3-day streak",d:"Practice 3 days in a row",t:()=>streak()>=3},
+ {id:"s7",label:"7d",name:"Week warrior",d:"7 days in a row",t:()=>streak()>=7},
+ {id:"s30",label:"30d",name:"Unstoppable",d:"30 days in a row",t:()=>streak()>=30},
+ {id:"t100",label:"100",name:"100 tries",d:"100 tries in total",t:()=>tot()>=100},
+ {id:"t500",label:"500",name:"500 tries",d:"500 tries in total",t:()=>tot()>=500},
+ {id:"t1k",label:"1K",name:"1,000 tries",d:"1,000 tries in total",t:()=>tot()>=1000},
+ {id:"p10",label:"10★",name:"Perfect 10",d:"10 Goods in a row",t:()=>(S.goodRun||0)>=10},
+ ...U.map((u,i)=>({id:"u"+i,label:"U"+i,name:u.short,d:i===1?"Master one Find-the-R trick":"Master all of "+u.name.split(" · ")[0],t:()=>i===1?u.lessons.some(l=>mastered(l.id)):u.lessons.every(l=>mastered(l.id))}))];
+function checkBadges(){const n=BADGES.filter(b=>!S.badges[b.id]&&b.t());n.forEach(b=>S.badges[b.id]=today());if(n.length)save();return n}
+
+// ---------- Rewards: bursts, confetti, sounds ----------
+const fx=document.getElementById("fx");let actx=null;
+function tone(fs,gap=.09,type="triangle"){if(!S.sfx)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t0=actx.currentTime;
+ fs.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;const t=t0+i*gap;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.18,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.4)})}catch(e){}}
+const COLS=()=>{const cs=getComputedStyle(document.documentElement);return [cs.getPropertyValue("--c1"),cs.getPropertyValue("--c2"),"#ffd23f","#3bceac","#ee4266","#540d6e"]};
+function burst(el,xp){const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,c=COLS();
+ for(let i=0;i<16;i++){const p=document.createElement("span"),a=Math.random()*Math.PI*2,d=50+Math.random()*70;p.className="pt";p.style.cssText=`left:${x}px;top:${y}px;background:${c[i%c.length]};--dx:${Math.cos(a)*d}px;--dy:${Math.sin(a)*d}px`;fx.appendChild(p);setTimeout(()=>p.remove(),900)}
+ if(xp){const f=document.createElement("span");f.className="xpf";f.textContent="+"+xp+" XP";f.style.cssText=`left:${x-36}px;top:${y-40}px`;fx.appendChild(f);setTimeout(()=>f.remove(),1000)}}
+function confetti(){const c=COLS();for(let i=0;i<90;i++){const p=document.createElement("span"),t=1.6+Math.random()*1.4;p.className="cf";
+ p.style.cssText=`left:${Math.random()*100}vw;background:${c[i%c.length]};--t:${t}s;--dx:${(Math.random()-.5)*160}px;--r:${Math.random()*720}deg;animation-delay:${Math.random()*.4}s`;fx.appendChild(p);setTimeout(()=>p.remove(),(t+.5)*1000)}}
+function celebrate(msgs){if(!msgs.length)return;toast=msgs.join(" ");confetti();tone([523,659,784,1047],.11)}
 
 // ---------- Parent model recordings (IndexedDB) ----------
 let dbp=null;
@@ -169,14 +223,29 @@ const app=document.getElementById("app"),fileRec=document.getElementById("fileRe
 let view={name:"home"},toast="";
 function ring(){const n=S.days[today()]||0,p=Math.min(1,n/GOAL),C=2*Math.PI*50;
  return `<div class="ring" aria-label="${n} of ${GOAL} tries today"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="12"/><circle cx="60" cy="60" r="50" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*p} ${C}"/></svg><b>${n}<small>of ${GOAL} today</small></b></div>`}
-function header(sub){return `<header class="top"><div class="in"><div><h1>R You Ready?</h1><p>${esc(sub)}</p></div>${ring()}</div></header>`}
+function header(sub){const li=level(),nx=LEVELS[li+1],lo=LEVELS[li][0],pc=nx?Math.round((S.xp-lo)/(nx[0]-lo)*100):100;
+ return `<header class="top"><div class="in"><div style="flex:1 1 280px"><h1>R You Ready${S.name?", "+esc(S.name):""}?</h1><p>${esc(sub)}</p>
+ <div class="lvl"><b>Level ${li+1} · ${LEVELS[li][1]}</b><span class="lb"><i style="width:${pc}%"></i></span><span>${nx?(nx[0]-S.xp)+" XP to "+nx[1]:S.xp+" XP"}</span></div></div>${ring()}</div></header>`}
+function themePicker(){return `<div class="sw" role="group" aria-label="Color theme">${THEMES.map(t=>`<button type="button" data-t="${t[0]}" aria-label="${t[0]}" aria-pressed="${(S.theme||"Tomato")===t[0]}" style="background:linear-gradient(135deg,${t[1]},${t[2]})"></button>`).join("")}</div>`}
+function bindPicker(after){app.querySelectorAll(".sw button").forEach(b=>b.onclick=()=>{S.theme=b.dataset.t;save();applyTheme();app.querySelectorAll(".sw button").forEach(x=>x.setAttribute("aria-pressed",x===b));after&&after()})}
+function welcome(){app.innerHTML=`<header class="top"><div class="in"><div><h1>R You Ready?</h1><p>Let's set things up. It takes 10 seconds.</p></div></div></header><main><div class="card" style="text-align:left">
+ <h2 style="margin-top:0">What's your name?</h2><input class="nm" id="nm" maxlength="20" autocomplete="off" placeholder="Your name">
+ <h2>Pick your colors</h2>${themePicker()}
+ <div class="row" style="justify-content:flex-start"><button class="b1" id="go">Let's go</button><button class="b2" id="skip">Skip</button></div></div></main>`;
+ bindPicker();const go=()=>{S.name=app.querySelector("#nm").value.trim().slice(0,20);save();home()};
+ app.querySelector("#go").onclick=go;app.querySelector("#nm").onkeydown=e=>{if(e.key==="Enter")go()};app.querySelector("#skip").onclick=()=>{S.name="";save();home()}}
 function home(){let i=0;const st=streak();
  app.innerHTML=header("Short practice, every day. 50 careful tries beats an hour of rushing.")+`<main>
  ${toast?`<div class="toast">${esc(toast)}</div>`:""}
  <div class="stats"><span class="pill">Streak: ${st} day${st===1?"":"s"}</span><span class="pill">All-time tries: ${ALL.reduce((a,l)=>a+L(l.id).total,0)}</span><span class="pill">Lessons mastered: ${ALL.filter(l=>mastered(l.id)).length} of ${ALL.length}</span></div>
- ${U.map(u=>`<h2>${esc(u.name)}</h2><p class="unit">${esc(u.sub)}</p><div class="lessons">${u.lessons.map(l=>{const k=i++,open=unlocked(k),m=mastered(l.id),r=recent(l.id);
-   return `<button class="lesson${m?" done":""}" data-k="${k}" ${open?"":"disabled"}><span class="n">${m?"✓":k+1}</span><span class="t">${esc(l.title)}<small>${open?esc(l.sub):"Locked: master the lesson before"}${r.length?` · ${Math.round(acc(l.id)*100)}% good in last ${r.length}`:""}</small>${r.length?`<span class="bar"><i style="width:${Math.round(acc(l.id)*100)}%"></i></span>`:""}</span></button>`}).join("")}</div>`).join("")}
+ <h2>Badges <small style="font-weight:400;font-size:16px;color:var(--mute)">${Object.keys(S.badges).length} of ${BADGES.length}</small></h2>
+ <div class="badges">${BADGES.map(b=>`<div class="bd${S.badges[b.id]?"":" off"}" title="${esc(b.d)}"><i>${esc(b.label)}</i>${esc(b.name)}<br><span style="color:var(--mute)">${esc(b.d)}</span></div>`).join("")}</div>
+ ${U.map(u=>`<div class="ub" style="--uc:${u.color}"><h2>${esc(u.name)}</h2><p>${esc(u.sub)}</p></div><div class="lessons">${u.lessons.map(l=>{const k=i++,open=unlocked(k),m=mastered(l.id),r=recent(l.id);
+   return `<button class="lesson${m?" done":""}" style="--uc:${l.color}" data-k="${k}" ${open?"":"disabled"}><span class="n">${m?"✓":k+1}</span><span class="t">${esc(l.title)}<small>${open?esc(l.sub):"Locked: master the lesson before"}${r.length?` · ${Math.round(acc(l.id)*100)}% good in last ${r.length}`:""}</small>${r.length?`<span class="bar"><i style="width:${Math.round(acc(l.id)*100)}%"></i></span>`:""}</span></button>`}).join("")}</div>`).join("")}
  <section class="set"><h2 style="margin-top:14px">Settings</h2>
+  <label for="nm2" style="min-height:0;margin-top:6px">Your name</label><input class="nm" id="nm2" maxlength="20" value="${esc(S.name||"")}" placeholder="Your name">
+  <p style="margin:14px 0 0">Colors</p>${themePicker()}
+  <label><input type="checkbox" id="sfx" ${S.sfx?"checked":""}> Sound effects</label>
   <label><input type="checkbox" id="slow" ${S.slow?"checked":""}> Play model words slowly</label>
   <label><input type="checkbox" id="ua" ${S.unlockAll?"checked":""}> Unlock all lessons (for a parent or speech therapist)</label>
   <label><input type="checkbox" id="pm" ${S.parentMode?"checked":""}> Parent mode: record your own model voice for each word</label>
@@ -187,6 +256,9 @@ function home(){let i=0;const st=streak();
  app.querySelector("#slow").onchange=e=>{S.slow=e.target.checked;save()};
  app.querySelector("#ua").onchange=e=>{S.unlockAll=e.target.checked;save();home()};
  app.querySelector("#pm").onchange=e=>{S.parentMode=e.target.checked;save()};
+ app.querySelector("#sfx").onchange=e=>{S.sfx=e.target.checked;save()};
+ app.querySelector("#nm2").onchange=e=>{S.name=e.target.value.trim().slice(0,20);save();const y=scrollY;home();scrollTo(0,y)};
+ bindPicker();
 }
 function openLesson(k){const l=ALL[k];view={name:"lesson",k,i:0,order:shuffle(l.items||[]),blob:null,q:null,session:0};
  if(l.type==="quiz")newQ();render();window.scrollTo(0,0)}
@@ -211,7 +283,8 @@ function render(){if(view.name==="home")return home();const l=ALL[view.k];
    <p class="note">The model voice is a natural-sounding AI voice. It shows R versus W clearly but cannot show subtler R errors.</p></main>`;
   app.querySelector("#play").onclick=()=>playModel(q.ans,false);
   app.querySelector("#slowp").onclick=()=>playModel(q.ans,true);
-  app.querySelectorAll(".pick button").forEach(b=>b.onclick=()=>{if(q.picked)return;q.picked=b.dataset.w;view.session++;addTry(l.id,q.picked===q.ans?2:0);render()});
+  app.querySelectorAll(".pick button").forEach(b=>b.onclick=()=>{if(q.picked)return;q.picked=b.dataset.w;view.session++;const ok=q.picked===q.ans;
+   if(ok){burst(b,10);tone([880,1320],.08)}const lv=level();addTry(l.id,ok?2:0);reward(l,false,lv);render()});
   const nx=app.querySelector("#next");if(nx)nx.onclick=()=>{newQ();render();playModel(view.q.ans,S.slow)};
   app.querySelector("#back").onclick=()=>{view={name:"home"};home()};return}
  const w=view.order[view.i%view.order.length];
@@ -239,12 +312,21 @@ function render(){if(view.name==="home")return home();const l=ALL[view.k];
  const pm=$("#pmrec");if(pm)pm.onclick=async()=>{if(rec&&rec.state==="recording"){stopRec();return}
   const ok=await startRec(async b=>{await putModel(w,b);pm.textContent="Saved. Record again?";msg.textContent="Your recording is now the model for this word."});
   if(ok){pm.textContent="■ Stop (parent)";setTimeout(stopRec,4000)}};
- app.querySelectorAll(".rate button").forEach(b=>b.onclick=()=>{stopRec();const before=mastered(l.id);addTry(l.id,+b.dataset.s);view.session++;view.i++;view.blob=null;
-  if(!before&&mastered(l.id)){toast=`You mastered "${l.title}"! The next lesson is unlocked.`;view={name:"home"};home();window.scrollTo(0,0);return}
-  if((S.days[today()]||0)===GOAL)toast="Daily goal reached! Great work.";render()});
+ app.querySelectorAll(".rate button").forEach(b=>b.onclick=()=>{stopRec();const sc=+b.dataset.s,before=mastered(l.id),lv=level();
+  if(sc===2){burst(b,10);tone([880,1320],.08)}else if(sc===1){burst(b,5);tone([660],.1)}
+  addTry(l.id,sc);view.session++;view.i++;view.blob=null;
+  if(reward(l,before,lv)){view={name:"home"};home();window.scrollTo(0,0);return}
+  render()});
 }
+function reward(l,before,lv){const m=[];let done=false;
+ if(!before&&mastered(l.id)){m.push(`You mastered "${l.title}"!`);done=true}
+ if(level()>lv)m.push(`Level up! You're now ${LEVELS[level()][1]}.`);
+ checkBadges().forEach(b=>m.push(`New badge: ${b.name}!`));
+ if((S.days[today()]||0)===GOAL)m.push("Daily goal reached!");
+ celebrate(m);return done}
 if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{};
-home();
+applyTheme();checkBadges();
+if(S.name==null)welcome();else home();
 }
 </script>
 </body>
