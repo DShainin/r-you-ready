@@ -249,6 +249,7 @@ function home(){let i=0;const st=streak();
   <label><input type="checkbox" id="slow" ${S.slow?"checked":""}> Play model words slowly</label>
   <label><input type="checkbox" id="ua" ${S.unlockAll?"checked":""}> Unlock all lessons (for a parent or speech therapist)</label>
   <label><input type="checkbox" id="pm" ${S.parentMode?"checked":""}> Parent mode: record your own model voice for each word</label>
+  <div id="rs" style="margin:10px 0 14px"><button class="b2" id="reset">Reset progress</button></div>
  </section>
  <p class="note">A lesson is mastered at 80% "Good" over the last ${WINDOW} tries. Progress is saved in this browser only. This app is for practice and works best alongside a licensed speech-language pathologist.</p></main>`;
  toast="";
@@ -256,6 +257,10 @@ function home(){let i=0;const st=streak();
  app.querySelector("#slow").onchange=e=>{S.slow=e.target.checked;save()};
  app.querySelector("#ua").onchange=e=>{S.unlockAll=e.target.checked;save();home()};
  app.querySelector("#pm").onchange=e=>{S.parentMode=e.target.checked;save()};
+ app.querySelector("#reset").onclick=()=>{const rs=app.querySelector("#rs");
+  rs.innerHTML=`<p style="margin:0 0 8px">This erases all tries, streaks, XP and badges on this device. Her name, colors, settings and parent recordings stay. This can't be undone.</p><div class="row" style="justify-content:flex-start;margin:0"><button class="b1" id="rsy" style="background:#c62828">Yes, erase progress</button><button class="b2" id="rsn">Cancel</button></div>`;
+  rs.querySelector("#rsn").onclick=()=>{const y=scrollY;home();scrollTo(0,y)};
+  rs.querySelector("#rsy").onclick=()=>{Object.assign(S,{lessons:{},days:{},xp:0,badges:{},goodRun:0});save();toast="Progress reset. Fresh start!";home();scrollTo(0,0)}};
  app.querySelector("#sfx").onchange=e=>{S.sfx=e.target.checked;save()};
  app.querySelector("#nm2").onchange=e=>{S.name=e.target.value.trim().slice(0,20);save();const y=scrollY;home();scrollTo(0,y)};
  bindPicker();
